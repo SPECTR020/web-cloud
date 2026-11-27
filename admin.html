@@ -145,7 +145,7 @@
 
       <div class="card">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
-          <h3 style="margin:0;">4. Capturas (cada 10 seg)</h3>
+          <h3 style="margin:0;">4. Capturas</h3>
           <span style="font-size:12px; color:#a1a1aa;" id="last-refresh">Actualización automática activa</span>
         </div>
         <div id="captures-grid" class="captures-grid">
@@ -159,7 +159,7 @@
     let savedPass = "";
 
     async function api(payload) {
-      const res = await fetch("/.netlify/functions/api", {
+      const res = await fetch("/api", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ ...payload, adminPass: savedPass })
@@ -177,8 +177,7 @@
         await loadData();
         document.getElementById("admin-login").style.display = "none";
         document.getElementById("admin-panel").style.display = "block";
-        // Refresca usuarios y capturas cada 10 segundos
-        setInterval(loadData, 10000);
+        setInterval(loadData, 15000);
       } catch (e) {
         err.textContent = e.message;
       }
@@ -204,7 +203,7 @@
 
       list.innerHTML = data.users.map(u => {
         const minsLeft = Math.max(0, Math.round((u.expiresAt - now) / 60000));
-        const isOnline = u.activeToken && (now - u.lastPing < 25000);
+        const isOnline = u.activeToken && (now - u.lastPing < 45000);
         const info = u.screenInfo || {};
         const isBlack = info.state && info.state.includes("negro");
 
@@ -214,7 +213,6 @@
             ? `<span class="badge badge-blackout">Pantalla en negro</span>`
             : `<span class="badge badge-online">Conectado</span>`;
 
-          // Añadir tarjeta al apartado 4. Capturas
           capturesHtml += `
             <div class="capture-card">
               <div class="capture-header">
@@ -224,7 +222,7 @@
               ${
                 info.snapshot
                   ? `<img class="capture-img" src="${info.snapshot}" alt="Captura de ${u.username}">`
-                  : `<div style="padding:45px 15px; text-align:center; background:#18181b; border-radius:6px; color:#a1a1aa; font-size:13px;">Generando primera captura (espera unos segundos)...</div>`
+                  : `<div style="padding:45px 15px; text-align:center; background:#18181b; border-radius:6px; color:#a1a1aa; font-size:13px;">Generando primera captura...</div>`
               }
               <div class="capture-meta">
                 <strong>Estado:</strong> ${info.state || "Activa"}  | 

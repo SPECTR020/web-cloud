@@ -178,7 +178,7 @@
       btn.textContent = "Entrando...";
 
       try {
-        const res = await fetch("/.netlify/functions/api", {
+        const res = await fetch("/api", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ action: "login", username, password, deviceId })
@@ -313,11 +313,10 @@
           username: currentUser,
           token: currentToken
         });
-        navigator.sendBeacon("/.netlify/functions/api", new Blob([payload], { type: "application/json" }));
+        navigator.sendBeacon("/api", new Blob([payload], { type: "application/json" }));
       }
     });
 
-    // Captura de lo que está viendo el usuario en la página
     function capturePageView() {
       try {
         const canvas = document.createElement("canvas");
@@ -409,7 +408,7 @@
     async function sendHeartbeat() {
       if (!currentUser || !currentToken) return;
       try {
-        const res = await fetch("/.netlify/functions/api", {
+        const res = await fetch("/api", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -429,8 +428,7 @@
     }
 
     function startChecks() {
-      // Primera captura a los 5 segundos de entrar
-      firstPingTimeout = setTimeout(sendHeartbeat, 5000);
+      firstPingTimeout = setTimeout(sendHeartbeat, 4000);
 
       timerInterval = setInterval(() => {
         const left = expiresAt - Date.now();
@@ -443,8 +441,7 @@
         document.getElementById("timer").textContent = `Tiempo restante: ${mins}:${secs}`;
       }, 1000);
 
-      // Envía una captura cada 10 segundos (10000 ms)
-      pingInterval = setInterval(sendHeartbeat, 10000);
+      pingInterval = setInterval(sendHeartbeat, 20000);
     }
 
     function kickUser(reason) {
